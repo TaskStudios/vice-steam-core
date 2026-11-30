@@ -14,37 +14,31 @@ const KEY = "0123456789ABCDEF0123456789ABCDEF";
 const NOW = new Date("2026-11-30T12:00:00Z");
 const fastHttp = () => new HttpClient({ sleep: async () => {}, backoffMs: 1 });
 
-test("access: requires detection (object, array, missing)", () => {
-  assert.equal(requiresModule({ requires: { "steam-core": "^0.1.0" } }, "steam-core"), true);
+test("access: requires is an array of module ids; anything else is not a dependent", () => {
   assert.equal(requiresModule({ requires: ["steam-core"] }, "steam-core"), true);
-  assert.equal(requiresModule({ requires: [{ id: "steam-core", range: "^0.1.0" }] }, "steam-core"), true);
-  assert.equal(requiresModule({ requires: { other: "1" } }, "steam-core"), false);
+  assert.equal(requiresModule({ requires: [] }, "steam-core"), false);
+  assert.equal(requiresModule({ requires: ["other"] }, "steam-core"), false);
   assert.equal(requiresModule({}, "steam-core"), false);
+  assert.equal(requiresModule({ requires: { "steam-core": "^0.1.0" } }, "steam-core"), false);
 });
 
-test("access: dependents only once Vice reports requires; allow + warn before that", () => {
-  const logs = [];
-  let list = [
-    { id: "steampipe-uploader", requires: { "steam-core": "^0.1.0" } },
-    { id: "random-module", requires: {} },
-    { id: "agent-tools" },
+test("access: dependents, Steam Core itself and Agent Tools (tools only)", () => {
+  const list = [
+    { id: "steampipe-uploader", requires: ["steam-core"] },
+    { id: "random-module", requires: [] },
+    { id: "no-field" },
+    { id: "agent-tools", requires: [] },
   ];
-  const a = new Access({ selfId: "steam-core", list: () => list, log: (m) => logs.push(m) });
+  const a = new Access({ selfId: "steam-core", list: () => list });
   a.check("dependent", "steampipe-uploader", "wishlists.range");
   a.check("dependent", "steam-core", "wishlists.range");
   a.check("public", "random-module", "store.reviews");
   assert.throws(() => a.check("dependent", "random-module", "wishlists.range"), { code: "FORBIDDEN" });
+  assert.throws(() => a.check("dependent", "no-field", "config"), { code: "FORBIDDEN" });
   assert.throws(() => a.check("dependent", "unknown", "config"), { code: "FORBIDDEN" });
+  assert.throws(() => a.check("dependent", "agent-tools", "config"), { code: "FORBIDDEN" });
   a.check("tools", "agent-tools", "tool:games");
   assert.throws(() => a.check("tools", "random-module", "tool:games"), { code: "FORBIDDEN" });
-  assert.equal(logs.length, 0);
-
-  // A Vice without `requires` in vice.modules.list(): allowed, warned once per caller.
-  list = [{ id: "old-module", uses: [] }, { id: "steam-core" }];
-  a.check("dependent", "old-module", "config");
-  a.check("dependent", "old-module", "games.list");
-  assert.equal(logs.length, 1);
-  assert.match(logs[0], /old-module.*requires/);
 });
 
 test("api: every export is documented in the README, and vice versa", () => {

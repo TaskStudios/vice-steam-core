@@ -27,7 +27,7 @@ try {
   if (core.migrateFrom(["buhar", "steampipe-uploader", "steampipe"].map((id) => path.join(parent, id)))) vice.log("imported steamcmd settings from an uploader module");
 } catch (err) { vice.log("migration skipped:", err.message); }
 
-const access = new Access({ selfId: vice.moduleId, list: () => vice.modules.list(), log: (...a) => vice.log(...a) });
+const access = new Access({ selfId: vice.moduleId, list: () => vice.modules.list() });
 
 const notifyIfClosed = (title, body) => {
   if (!vice.ui.isOpen()) vice.notify(title, body).catch(() => {});

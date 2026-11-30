@@ -70,9 +70,9 @@ declare Steam Core as a **hard dependency** in their `vice-module.json`:
 
 **Access rule.** Every function below is marked *public* (any module may call it) or
 *dependents* (only modules whose manifest `requires` `steam-core`, and Steam Core itself). Other
-callers get an error with code `FORBIDDEN`. Steam Core reads `requires` from
-`vice.modules.list()`; on a Vice version that does not report `requires` yet, calls are allowed and
-a warning is logged once per calling module.
+callers get an error with code `FORBIDDEN`. Steam Core checks the caller's entry in
+`vice.modules.list()` (its `requires` list of module ids). Vice only enables a module whose
+required modules are installed and enabled, in a matching version.
 
 Keys are **never** returned by any function: Steam Core makes the requests for you.
 
