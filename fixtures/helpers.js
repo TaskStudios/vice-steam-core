@@ -5,7 +5,9 @@ const path = require("path");
 const http = require("http");
 
 const FAKE = path.join(__dirname, "fake-steamcmd.js");
-const tmp = (p = "sc-") => fs.mkdtempSync(path.join(os.tmpdir(), p));
+const made = [];
+const tmp = (p = "sc-") => { const d = fs.mkdtempSync(path.join(os.tmpdir(), p)); made.push(d); return d; };
+process.on("exit", () => { for (const d of made) try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* in use */ } });
 
 // Reversible stand-in for DPAPI; ciphertext never contains the plaintext.
 const fakeSecrets = {
