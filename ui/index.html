@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Steam Core</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="../icon.svg" alt="">
+    <div class="title">
+      <h1>Steam Core</h1>
+      <p>Shared Steam &amp; Steamworks connection for your Vice modules.</p>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Steam account</h2>
+      <p class="hint">Used for <code>steamcmd +login</code>. Your password and Steam Guard code are typed into steamcmd in a Vice terminal: Steam Core never sees them. steamcmd remembers the login afterwards.</p>
+      <div class="row">
+        <label for="username">Steam username</label>
+        <input id="username" autocomplete="off" spellcheck="false" placeholder="your_steam_login">
+        <button id="login" class="primary">Steam login</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>steamcmd</h2>
+      <div class="row">
+        <label>Path</label>
+        <div class="value mono" id="steamcmdPath">—</div>
+        <span class="tag" id="steamcmdMode"></span>
+      </div>
+      <div class="actions">
+        <button id="browse">Browse…</button>
+        <button id="autodetect">Auto-detect</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Steamworks SDK</h2>
+      <dl class="facts">
+        <dt>SDK version</dt><dd id="sdkVersion">—</dd>
+        <dt>SDK folder</dt><dd class="mono" id="sdkRoot">—</dd>
+        <dt>steamcmd build</dt><dd id="steamcmdBuild">—</dd>
+      </dl>
+      <div class="actions">
+        <button id="sdkUpdate">Update steamcmd</button>
+        <button id="sdkZip">Install SDK zip…</button>
+        <a href="#" id="sdkDownload">Download the latest SDK</a>
+      </div>
+      <p class="hint">Installing a zip copies the new SDK over the installed one. Existing files under <code>tools/ContentBuilder</code> (steamcmd, its login, your build scripts) are kept.</p>
+    </section>
+
+    <section class="card">
+      <h2>Steamworks Web API keys</h2>
+      <p class="hint">Stored encrypted with Windows data protection (DPAPI) for your Windows user. Never shown to other modules: they call Steam Core, and Steam Core makes the request.</p>
+
+      <div class="key" data-kind="financial">
+        <div class="key-head">
+          <h3>Financial API Group key</h3>
+          <span class="tag" data-status></span>
+        </div>
+        <p class="hint">Needed for wishlist and sales reports. In Steamworks open <b>Users &amp; Permissions → Manage Groups</b>, create a group of type <b>Financial API Group</b>, then copy the Web API key shown on that group's page. It has no users or apps and is not limited to one game.
+          <a href="#" data-link="https://partner.steamgames.com/pub/groups/">Open Manage Groups</a> ·
+          <a href="#" data-link="https://partner.steamgames.com/doc/webapi/IPartnerFinancialsService">Docs</a></p>
+        <div class="row">
+          <input type="password" autocomplete="off" spellcheck="false" placeholder="32 hexadecimal characters" data-input>
+          <button class="primary" data-save>Save</button>
+          <button data-test>Test</button>
+          <button class="danger" data-clear>Remove</button>
+        </div>
+        <div class="result" data-result></div>
+      </div>
+
+      <div class="key" data-kind="publisher">
+        <div class="key-head">
+          <h3>Publisher Web API key <span class="muted">(optional)</span></h3>
+          <span class="tag" data-status></span>
+        </div>
+        <p class="hint">Used to list the apps of your Steamworks account (import below). Create it in Steamworks under <b>Users &amp; Permissions → Manage Groups</b> → your publisher group → <b>Create WebAPI Key</b>.
+          <a href="#" data-link="https://partner.steamgames.com/doc/webapi_overview/auth">Docs</a></p>
+        <div class="row">
+          <input type="password" autocomplete="off" spellcheck="false" placeholder="32 hexadecimal characters" data-input>
+          <button class="primary" data-save>Save</button>
+          <button data-test>Test</button>
+          <button class="danger" data-clear>Remove</button>
+        </div>
+        <div class="result" data-result></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>My games</h2>
+        <button id="importApps" title="Add the games of your publisher key">Import from publisher key</button>
+      </div>
+      <form class="row" id="addForm">
+        <input id="appId" autocomplete="off" spellcheck="false" placeholder="App ID or store URL (e.g. 570)">
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <div class="games" id="games"></div>
+      <p class="empty hint" id="gamesEmpty">No games yet. Add an App ID: other modules (analytics, uploaders) use this list.</p>
+    </section>
+
+    <section class="card subtle">
+      <h2>More</h2>
+      <dl class="facts">
+        <dt>AI tools</dt><dd id="aiTools">—</dd>
+        <dt>Data folder</dt><dd><a href="#" id="dataDir" class="mono">—</a></dd>
+      </dl>
+      <div class="actions">
+        <button id="clearCache">Clear cached reports</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

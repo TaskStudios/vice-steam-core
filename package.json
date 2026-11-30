@@ -1,0 +1,13 @@
+{
+  "name": "vice-steam-core",
+  "version": "0.1.0",
+  "description": "Shared Steam & Steamworks connection for Vice modules (Vice Terminal module)",
+  "author": "TaskStudios",
+  "license": "MIT",
+  "private": true,
+  "repository": "https://github.com/TaskStudios/vice-steam-core",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test"
+  }
+}
