@@ -22,7 +22,10 @@ Install it from Vice → **Modules** (or **Load unpacked** with this folder), th
 
 1. **Steam account.** Enter your Steam username and press **Steam login**. A Vice terminal runs
    `steamcmd +login <username> +quit`; type your password and Steam Guard code there. Steam Core
-   never sees them, and steamcmd remembers the login afterwards.
+   never sees them, and steamcmd remembers the login afterwards. If a login fails with
+   `Access Denied` right after "Logging in using cached credentials", the saved login expired:
+   **Forget saved login & log in again** moves `config/config.vdf` next to steamcmd aside
+   (renamed to `config.vdf.bak-<time>`, never deleted) and opens the login again.
 2. **steamcmd.** Steam Core looks for steamcmd in a Steamworks SDK on your Desktop, Documents,
    Downloads, home folder or drive root (for example `Desktop\sdk\tools\ContentBuilder\builder\steamcmd.exe`
    or `Downloads\steamworks_sdk_163\sdk\...`). If it isn't found, use **Browse…**. If you used Buhar,

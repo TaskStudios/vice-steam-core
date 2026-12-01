@@ -107,6 +107,12 @@ const METHODS = {
     await vice.terminal.run({ ...cmd, title: "Steam login" });
     return { opened: true };
   },
+  forgetLogin: async () => {
+    const r = core.forgetLogin();
+    const cmd = core.loginCommand();
+    await vice.terminal.run({ ...cmd, title: "Steam login" });
+    return { ...r, opened: true };
+  },
   sdkUpdate: async () => { const r = await core.updateSteamcmd(); return { result: r, state: uiState() }; },
   sdkInstallZip: async () => {
     const p = await pickFile({ title: "Choose the Steamworks SDK zip", properties: ["openFile"], filters: [{ name: "Zip", extensions: ["zip"] }] });

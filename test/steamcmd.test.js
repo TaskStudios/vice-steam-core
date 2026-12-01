@@ -167,3 +167,24 @@ test("sdk: installing a zip keeps existing ContentBuilder files", async () => {
   await assert.rejects(sdk.expand(evilZip, path.join(base, "out")), /unsafe file path/);
   assert.ok(!fs.existsSync(path.join(base, "x.txt")));
 });
+
+test("forgetLogin: moves config/config.vdf aside (never deletes), keeps earlier backups", () => {
+  const base = tmp("sc-forget-");
+  const cmd = fakeSdk(path.join(base, "sdk"), "1.65", process.platform === "win32" ? "steamcmd.exe" : "steamcmd.sh");
+  const core = newCore();
+  core.saveSettings({ steamcmdPath: cmd });
+  const cfgDir = path.join(path.dirname(cmd), "config");
+  fs.mkdirSync(cfgDir, { recursive: true });
+  assert.deepEqual(core.forgetLogin(), { forgotten: false, backup: "" });
+  fs.writeFileSync(path.join(cfgDir, "config.vdf"), "ConnectCache");
+  fs.writeFileSync(path.join(cfgDir, "config.vdf.bak"), "older");
+  const r = core.forgetLogin();
+  assert.equal(r.forgotten, true);
+  assert.equal(fs.existsSync(path.join(cfgDir, "config.vdf")), false);
+  assert.equal(fs.readFileSync(r.backup, "utf8"), "ConnectCache");
+  assert.equal(fs.readFileSync(path.join(cfgDir, "config.vdf.bak"), "utf8"), "older");
+  fs.writeFileSync(path.join(cfgDir, "config.vdf"), "again");
+  const r2 = core.forgetLogin();
+  assert.notEqual(r2.backup, r.backup);
+  assert.equal(fs.readFileSync(r2.backup, "utf8"), "again");
+});

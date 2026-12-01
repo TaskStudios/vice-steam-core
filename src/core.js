@@ -101,6 +101,29 @@ class SteamCore extends EventEmitter {
     return { command: cmd, args: ["+login", username, "+quit"], cwd: path.dirname(cmd) };
   }
 
+  /**
+   * Forget steamcmd's saved login: steamcmd keeps it in <steamcmd dir>/config/config.vdf and, while
+   * that exists, never asks for a password - an expired one just fails with "Access Denied".
+   * The file is renamed (never deleted) to config.vdf.bak-<timestamp>; steamcmd creates a new one
+   * on the next login. Returns { forgotten, backup }.
+   */
+  forgetLogin() {
+    const cmd = this._requireSteamcmd();
+    const file = path.join(path.dirname(cmd), "config", "config.vdf");
+    if (!fs.existsSync(file)) return { forgotten: false, backup: "" };
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    let backup = `${file}.bak-${stamp}`;
+    for (let i = 2; fs.existsSync(backup); i++) backup = `${file}.bak-${stamp}-${i}`;
+    try {
+      fs.renameSync(file, backup);
+    } catch (err) {
+      throw fail("FILE_BUSY", `Could not move ${file} (${err.code || err.message}). Close any running steamcmd and try again.`);
+    }
+    return { forgotten: true, backup };
+  }
+
   // ---- Steamworks SDK ------------------------------------------------------
   sdkInfo() {
     return { ...sdk.info(this.steamcmdPath()), busy: this.sdkBusy || "" };

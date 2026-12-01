@@ -26,6 +26,8 @@
         <input id="username" autocomplete="off" spellcheck="false" placeholder="your_steam_login">
         <button id="login" class="primary">Steam login</button>
       </div>
+      <p class="hint">Login fails with <code>Access Denied</code> right after "Logging in using cached credentials"? The saved login expired and steamcmd won't ask for the password while it exists.
+        <button id="forgetLogin" class="link">Forget saved login &amp; log in again</button> moves <code>config/config.vdf</code> next to steamcmd aside (kept as a .bak file) and opens the login.</p>
     </section>
 
     <section class="card">

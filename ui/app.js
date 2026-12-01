@@ -133,6 +133,13 @@ $("login").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   await api("login");
   toast("Steam login opened in a Vice terminal. Type your password and Steam Guard code there.");
 }));
+$("forgetLogin").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+  await saveUsername();
+  const r = await api("forgetLogin");
+  toast(r.forgotten
+    ? "Saved login moved to " + r.backup.split(/[\\/]/).pop() + ". Type your password and Steam Guard code in the Steam login terminal."
+    : "There was no saved login. Type your password and Steam Guard code in the Steam login terminal.");
+}));
 $("browse").addEventListener("click", (e) => busy(e.currentTarget, async () => render(await api("browseSteamcmd"))));
 $("autodetect").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   const s = await api("autodetect");

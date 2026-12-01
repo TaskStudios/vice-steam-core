@@ -107,3 +107,12 @@ button.busy::after {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.bad { border-color: var(--danger); }
+button.link {
+  all: unset;
+  cursor: pointer;
+  color: var(--vice-accent, #66c0f4);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+button.link:hover { filter: brightness(1.15); }
+button.link:disabled { opacity: 0.5; cursor: default; }

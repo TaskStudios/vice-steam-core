@@ -1,7 +1,7 @@
 {
   "id": "steam-core",
   "name": "Steam Core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared Steam & Steamworks connection for Vice modules: steamcmd/SDK, Steam login, Web API keys, wishlists, sales, reviews, players.",
   "author": "TaskStudios",
   "icon": "icon.svg",
