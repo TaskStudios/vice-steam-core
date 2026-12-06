@@ -236,6 +236,34 @@ class FinancialClient {
     return { ok: true, dates: r.dates.length };
   }
 
+  /**
+   * Branches of an app and the build live on each (ISteamApps/GetAppBetas v1, publisher key):
+   * [{ name, buildId, description, timeUpdated, requiresPassword }]. "public" is the default branch.
+   * Steam's "betas" may come as a list or as an object keyed by branch name, with Valve's field
+   * casing; both are accepted.
+   */
+  async appBetas(appIdIn) {
+    const appId = appIdOf(appIdIn);
+    const body = await this._call("ISteamApps", "GetAppBetas", "v1", { appid: appId }, "publisher");
+    const r = (body && body.response) || body || {};
+    if (r.result != null && n(r.result) !== 1) throw fail("STEAM_ERROR", `Steam refused GetAppBetas for app ${appId} (result ${r.result}). Is the app in the publisher key's group?`);
+    const raw = r.betas;
+    const list = Array.isArray(raw) ? raw
+      : raw && typeof raw === "object" ? Object.entries(raw).map(([name, b]) => ({ name, ...(b || {}) })) : [];
+    const pick = (o, ...keys) => {
+      for (const k of Object.keys(o || {})) if (keys.includes(k.toLowerCase())) return o[k];
+      return undefined;
+    };
+    const truthy = (v) => v === true || v === 1 || v === "1" || v === "true";
+    return list.map((b) => ({
+      name: String(pick(b, "name", "betaname", "branch") || ""),
+      buildId: String(pick(b, "buildid", "build_id") || ""),
+      description: String(pick(b, "description") || ""),
+      timeUpdated: n(pick(b, "timeupdated", "time_updated", "lastupdated")),
+      requiresPassword: truthy(pick(b, "reqpassword", "requirespassword", "pwdrequired")),
+    })).filter((b) => b.name);
+  }
+
   /** Apps of the publisher key (GetPartnerAppListForWebAPIKey v2): [{ appId, name, type }]. */
   async partnerApps() {
     const body = await this._call("ISteamApps", "GetPartnerAppListForWebAPIKey", "v2", {}, "publisher");

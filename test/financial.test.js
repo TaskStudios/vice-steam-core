@@ -231,6 +231,36 @@ test("sales: changed dates and detailed sales paging by highwatermark", async ()
   } finally { await srv.close(); }
 });
 
+test("apps.betas: live build per branch (list or object form)", async () => {
+  const BETAS = "/ISteamApps/GetAppBetas/v1/";
+  let shape = "list";
+  const srv = await fakeServer({
+    [BETAS]: (q) => {
+      if (q.key !== "B".repeat(32)) return { status: 403, body: "" };
+      if (q.appid === "7") return { body: { response: { result: 15 } } };
+      return shape === "list"
+        ? { body: { response: { result: 1, betas: [
+          { BetaName: "public", BuildID: 19034052, Description: "", ReqPassword: false, TimeUpdated: 1751078256 },
+          { BetaName: "develop", BuildID: 27174796, Description: "dev", ReqPassword: true },
+        ] } } }
+        : { body: { response: { betas: { public: { BuildID: "1", ReqPassword: 0 }, develop: { buildid: "2", reqpassword: 1 } } } } };
+    },
+  });
+  try {
+    const core = makeCore(srv.url);
+    await assert.rejects(core.financial.appBetas(3060170), { code: "NO_PUBLISHER_KEY" });
+    core.setKey("publisher", "b".repeat(32));
+    assert.deepEqual(await core.financial.appBetas("3060170"), [
+      { name: "public", buildId: "19034052", description: "", timeUpdated: 1751078256, requiresPassword: false },
+      { name: "develop", buildId: "27174796", description: "dev", timeUpdated: 0, requiresPassword: true },
+    ]);
+    shape = "object";
+    assert.deepEqual((await core.financial.appBetas(3060170)).map((b) => [b.name, b.buildId, b.requiresPassword]), [["public", "1", false], ["develop", "2", true]]);
+    await assert.rejects(core.financial.appBetas(7), { code: "STEAM_ERROR" });
+    await assert.rejects(core.financial.appBetas("abc"), { code: "INVALID_ARGS" });
+  } finally { await srv.close(); }
+});
+
 test("key test buttons and publisher app import", async () => {
   const srv = await fakeServer({
     [CHANGED]: () => ({ body: { response: { dates: ["2026/11/28"], result_highwatermark: "5" } } }),

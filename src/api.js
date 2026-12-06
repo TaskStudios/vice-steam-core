@@ -43,6 +43,8 @@ function buildApi(core, deps) {
     "games.add": dep((appId, name) => core.addGame(appId, name)),
     "games.remove": dep((appId) => core.removeGame(appId)),
 
+    "apps.betas": dep((appId) => core.financial.appBetas(appId)),
+
     "wishlists.day": dep((appId, date) => core.financial.wishlistDay(appId, date)),
     "wishlists.range": dep((appId, from, to, opts) => core.financial.wishlistRange(appId, from, to, optsOf(opts))),
 

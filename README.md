@@ -150,6 +150,15 @@ has `storeError` and the name `App <id>`.
 #### `games.remove(appId)`
 *dependents* → `{ removed: boolean }`.
 
+### Builds (publisher key)
+
+#### `apps.betas(appId)`
+*dependents* → `[{ name, buildId, description, timeUpdated, requiresPassword }]`: every branch of
+the app and the BuildID live on it right now, straight from Steam
+(`ISteamApps/GetAppBetas/v1`). `public` is the default branch. Unlike `steamcmd +app_info_print`,
+this includes password-protected branches. Errors: `NO_PUBLISHER_KEY`, `INVALID_ARGS`,
+`STEAM_ERROR`, and the HTTP errors listed below.
+
 ### Wishlists (Financial API Group key)
 
 Source: `IPartnerFinancialsService/GetAppWishlistReporting/v001` on `partner.steam-api.com`.
